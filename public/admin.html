@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/features.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="js/main.js" defer></script>
+    <script src="js/common.js" defer></script>
+    <script src="js/admin.js" defer></script>
+    <title>RenderX - админ-панель</title>
+</head>
+<body>
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="logo">RenderX</a>
+        <button type="button" class="burger" aria-label="Меню" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">О нас</a></li>
+                <li><a href="catalog.html" class="nav-link">Каталог</a></li>
+                <li><a href="collaboration.html" class="nav-link">Сотрудничество</a></li>
+                <li><a href="vacancy.html" class="nav-link">Вакансии</a></li>
+                <li><a href="#contact" class="nav-link">Контакты</a></li>
+            </ul>
+        </nav>
+        <button class="theme-toggle" type="button" aria-label="Сменить тему">☀️</button>
+    </div>
+</header>
+
+<main class="admin">
+    <div class="container">
+        <h1 class="admin-title">Админ-панель</h1>
+        <p class="admin-note">Служебная страница для менеджеров RenderX. В меню сайта её нет.</p>
+
+        <nav class="admin-nav" aria-label="Разделы админки">
+            <a href="#apps-title">Заявки партнёров</a>
+            <a href="#jobs-title">Отклики на вакансии</a>
+            <a href="#sales-title">Продажи</a>
+            <a href="#form-title">Каталог</a>
+        </nav>
+
+        <section class="admin-block" aria-labelledby="apps-title">
+            <div class="admin-block-head">
+                <h2 class="admin-block-title" id="apps-title">Заявки на сотрудничество</h2>
+                <div class="admin-tools">
+                    <label class="visually-hidden" for="apps-filter">Фильтр по статусу</label>
+                    <select class="admin-input admin-input-small" id="apps-filter">
+                        <option value="all">Все статусы</option>
+                        <option value="new">Новая</option>
+                        <option value="accepted">Принята</option>
+                        <option value="processing">В обработке</option>
+                        <option value="waiting">Ожидается поставка</option>
+                        <option value="shipping">Передана в доставку</option>
+                        <option value="done">Выполнена</option>
+                        <option value="cancelled">Отменена</option>
+                    </select>
+                    <button type="button" class="admin-btn admin-btn-outline" id="apps-refresh">Обновить</button>
+                </div>
+            </div>
+            <p class="admin-status" id="apps-status" role="status">Загрузка…</p>
+            <div class="admin-table-wrap">
+                <table class="admin-table" id="apps-table" hidden>
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Статус</th>
+                            <th>Дата</th>
+                            <th>Компания</th>
+                            <th>Имя</th>
+                            <th>Телефон</th>
+                            <th>Email</th>
+                            <th>Тип бизнеса</th>
+                            <th>Объём</th>
+                            <th>Комментарий</th>
+                        </tr>
+                    </thead>
+                    <tbody id="apps-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-block" aria-labelledby="jobs-title">
+            <div class="admin-block-head">
+                <h2 class="admin-block-title" id="jobs-title">Отклики на вакансии</h2>
+                <div class="admin-tools">
+                    <label class="visually-hidden" for="jobs-filter">Фильтр по статусу</label>
+                    <select class="admin-input admin-input-small" id="jobs-filter">
+                        <option value="all">Все статусы</option>
+                        <option value="new">Новый</option>
+                        <option value="review">На рассмотрении</option>
+                        <option value="interview">Приглашён на собеседование</option>
+                        <option value="hired">Принят на работу</option>
+                        <option value="rejected">Отказ</option>
+                    </select>
+                    <button type="button" class="admin-btn admin-btn-outline" id="jobs-refresh">Обновить</button>
+                </div>
+            </div>
+            <p class="admin-status" id="jobs-status" role="status">Загрузка…</p>
+            <div class="admin-table-wrap">
+                <table class="admin-table admin-table-narrow" id="jobs-table" hidden>
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Статус</th>
+                            <th>Дата</th>
+                            <th>Вакансия</th>
+                            <th>Имя</th>
+                            <th>Телефон</th>
+                            <th>Резюме</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobs-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-block" aria-labelledby="sales-title">
+            <h2 class="admin-block-title" id="sales-title">Продажи</h2>
+
+            <div class="admin-stats">
+                <div class="admin-stat">
+                    <p class="admin-stat-label">Выручка</p>
+                    <p class="admin-stat-value" id="sales-revenue">—</p>
+                </div>
+                <div class="admin-stat">
+                    <p class="admin-stat-label">Продано видеокарт</p>
+                    <p class="admin-stat-value" id="sales-count">—</p>
+                </div>
+                <div class="admin-stat">
+                    <p class="admin-stat-label">Продаж</p>
+                    <p class="admin-stat-value" id="sales-number">—</p>
+                </div>
+            </div>
+
+            <form class="admin-form admin-form-sale" id="sale-form" novalidate>
+                <div class="admin-field">
+                    <label class="admin-label" for="s-product">Видеокарта</label>
+                    <select class="admin-input" id="s-product" name="product_id" required>
+                        <option value="">Выберите</option>
+                    </select>
+                </div>
+                <div class="admin-field">
+                    <label class="admin-label" for="s-quantity">Количество, шт.</label>
+                    <input class="admin-input" type="number" id="s-quantity" name="quantity" min="1" max="1000" step="1" value="1" required>
+                </div>
+                <div class="admin-field">
+                    <label class="admin-label" for="s-customer">Покупатель</label>
+                    <input class="admin-input" type="text" id="s-customer" name="customer" placeholder="ТОО «Game Zone» или имя" maxlength="100" required>
+                </div>
+                <div class="admin-field">
+                    <label class="admin-label" for="s-date">Дата продажи</label>
+                    <input class="admin-input" type="date" id="s-date" name="sold_at" required>
+                </div>
+                <div class="admin-field admin-field-wide">
+                    <p class="admin-sale-preview" id="sale-preview"></p>
+                    <button class="admin-btn" type="submit" id="sale-submit">Записать продажу</button>
+                    <p class="admin-message" id="sale-message" role="status"></p>
+                </div>
+            </form>
+
+            <h3 class="admin-subtitle">История продаж</h3>
+            <p class="admin-status" id="sales-status" role="status">Загрузка…</p>
+            <div class="admin-table-wrap">
+                <table class="admin-table admin-table-narrow" id="sales-table" hidden>
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Видеокарта</th>
+                            <th>Покупатель</th>
+                            <th>Цена</th>
+                            <th>Кол-во</th>
+                            <th>Сумма</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-block" aria-labelledby="form-title">
+            <h2 class="admin-block-title" id="form-title">Добавить видеокарту</h2>
+            <form class="admin-form" id="product-form" novalidate>
+                <div class="admin-field">
+                    <label class="admin-label" for="p-name">Название</label>
+                    <input class="admin-input" type="text" id="p-name" name="name" placeholder="GeForce RTX 5060" maxlength="100" required>
+                </div>
+                <div class="admin-field">
+                    <label class="admin-label" for="p-brand">Бренд</label>
+                    <select class="admin-input" id="p-brand" name="brand" required>
+                        <option value="">Выберите</option>
+                        <option>NVIDIA</option>
+                        <option>AMD</option>
+                        <option>Intel</option>
+                    </select>
+                </div>
+                <div class="admin-field admin-field-wide">
+                    <label class="admin-label" for="p-description">Описание</label>
+                    <input class="admin-input" type="text" id="p-description" name="description" placeholder="8 ГБ GDDR7, 145 Вт. Для игр в Full HD." maxlength="200" required>
+                </div>
+                <div class="admin-field">
+                    <label class="admin-label" for="p-price">Цена, ₸</label>
+                    <input class="admin-input" type="number" id="p-price" name="price" min="1" step="1" placeholder="199000" required>
+                </div>
+                <div class="admin-field">
+                    <label class="admin-label" for="p-image">Картинка</label>
+                    <select class="admin-input" id="p-image" name="image">
+                            <option value="img/gpu-default.svg">gpu-default.svg</option>
+                            <option value="img/gpu-rtx-4060.svg">gpu-rtx-4060.svg</option>
+                            <option value="img/gpu-rtx-4070-super.svg">gpu-rtx-4070-super.svg</option>
+                            <option value="img/gpu-rtx-4080-super.svg">gpu-rtx-4080-super.svg</option>
+                            <option value="img/gpu-rtx-5070.svg">gpu-rtx-5070.svg</option>
+                            <option value="img/gpu-rtx-5080.svg">gpu-rtx-5080.svg</option>
+                            <option value="img/gpu-rx-7600.svg">gpu-rx-7600.svg</option>
+                            <option value="img/gpu-rx-7800-xt.svg">gpu-rx-7800-xt.svg</option>
+                            <option value="img/gpu-rx-7900-xtx.svg">gpu-rx-7900-xtx.svg</option>
+                            <option value="img/gpu-rx-9070-xt.svg">gpu-rx-9070-xt.svg</option>
+                            <option value="img/gpu-arc-b580.svg">gpu-arc-b580.svg</option>
+                    </select>
+                </div>
+                <div class="admin-field admin-field-wide">
+                    <div class="admin-buttons">
+                        <button class="admin-btn" type="submit" id="product-submit">Добавить в каталог</button>
+                        <button class="admin-btn admin-btn-outline" type="button" id="product-cancel" hidden>Отмена</button>
+                    </div>
+                    <p class="admin-message" id="product-message" role="status"></p>
+                </div>
+            </form>
+        </section>
+
+        <section class="admin-block" aria-labelledby="products-title">
+            <h2 class="admin-block-title" id="products-title">Видеокарты в каталоге</h2>
+            <p class="admin-hint">«Скрыть» убирает видеокарту из каталога, но оставляет её в базе. «Удалить» — навсегда.</p>
+            <p class="admin-status" id="products-status" role="status">Загрузка…</p>
+            <ul class="admin-list" id="products-list"></ul>
+        </section>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div class="footer-col">
+            <h4 class="footer-title">Страницы</h4>
+            <a href="index.html">О нас</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="collaboration.html">Сотрудничество</a>
+            <a href="vacancy.html">Вакансии</a>
+        </div>
+        <div class="footer-col" id="contact">
+            <h4 class="footer-title">Контакты</h4>
+            <a href="tel:+77070000000">+7 707 000 00 00</a>
+            <a href="mailto:hello@renderx.kz">hello@renderx.kz</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
