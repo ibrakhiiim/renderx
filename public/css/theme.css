@@ -1,0 +1,243 @@
+.theme-toggle {
+  width: 42px;
+  height: 42px;
+  font-size: 1.2rem;
+  line-height: 1;
+  background-color: #2e2e2e;
+  border: 1px solid #c9d4da;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background-color: limegreen;
+  border-color: limegreen;
+}
+
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+@media (max-width: 767px) {
+
+  .header-inner {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .logo {
+    margin-right: auto;
+  }
+
+  .theme-toggle {
+    order: 1;
+  }
+
+  .burger {
+    order: 2;
+  }
+}
+
+body.light {
+  color: #141414;
+  background-color: #f2f4f6;
+}
+
+:where(body.light) p,
+:where(body.light) a,
+:where(body.light) h1,
+:where(body.light) h2,
+:where(body.light) h3,
+:where(body.light) h4 {
+  color: #141414;
+}
+
+body.light .logo,
+body.light .nav-link:hover,
+body.light .nav-link.active,
+body.light .footer a:hover,
+body.light .hero-subtitle,
+body.light .card-title,
+body.light .axis,
+body.light .catalog-title span,
+body.light .card-price,
+body.light .vacancy-hero-slogan,
+body.light .clb-eyebrow,
+body.light .clb-discount,
+body.light .clb-btn-outline {
+  color: #1e8f1e;
+}
+
+body.light .theme-toggle {
+  background-color: white;
+}
+
+body.light .header {
+  background-color: white;
+  border-bottom-color: #dde2e6;
+}
+
+body.light .burger span {
+  background-color: #141414;
+}
+
+@media (max-width: 767px) {
+  body.light .nav {
+    background-color: white;
+    border-bottom-color: #dde2e6;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  }
+}
+
+body.light .footer {
+  background-color: #e6eaed;
+  border-top-color: #dde2e6;
+}
+
+body.light .vacancy-card .button {
+  color: #141414;
+  background-color: white;
+  border-color: #b8c2c8;
+}
+
+body.light .vacancy-card .button:hover {
+  background-color: limegreen;
+  border-color: limegreen;
+}
+
+body.light .card {
+  background-color: white;
+  border-color: #dde2e6;
+}
+
+body.light .step-card:not(:nth-child(5)) {
+  background-color: white;
+}
+
+body.light .catalog-subtitle,
+body.light .card-text {
+  color: #555;
+}
+
+body.light .card-img {
+  background-color: #e6eaed;
+}
+
+body.light .filter-btn,
+body.light .filters-toggle {
+  color: #141414;
+  background-color: white;
+}
+
+body.light .catalog-toolbar {
+  border-color: #dde2e6;
+}
+
+body.light .vacancy-hero-title {
+  color: #141414;
+}
+
+body.light .vacancy-section,
+body.light .vacancy-card {
+  background-color: white;
+  border-color: #dde2e6;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+body.light .vacancy-card-icon {
+  background-color: #e6eaed;
+}
+
+body.light .clb-section-dark {
+  background-color: #e6eaed;
+}
+
+body.light .clb-card,
+body.light .clb-form {
+  background-color: white;
+  border-color: #dde2e6;
+}
+
+body.light .clb-card-icon {
+  background-color: #dff3df;
+}
+
+body.light .clb-section-text,
+body.light .clb-lead,
+body.light .clb-card-text,
+body.light .clb-note,
+body.light .clb-form-text,
+body.light .clb-table .clb-bonus,
+body.light .clb-table thead th {
+  color: #555;
+}
+
+body.light .clb-table thead th {
+  background-color: #e6eaed;
+}
+
+body.light .clb-table th,
+body.light .clb-table td {
+  border-bottom-color: #dde2e6;
+}
+
+body.light .clb-input {
+  color: #141414;
+  background-color: white;
+  border-color: #c5ccd2;
+}
+
+body.light .clb-input:focus {
+  border-color: limegreen;
+}
+
+body.light .clb-input.invalid {
+  border-color: #e03131;
+}
+
+body.light .clb-error {
+  color: #e03131;
+}
+
+body.light .clb-success {
+  color: #1e8f1e;
+  background-color: #e6f6e6;
+}
+
+body.light .fav-counter {
+  color: #1e8f1e;
+  background-color: white;
+}
+
+@media (max-width: 767px) {
+  .fav-counter {
+    order: 0;
+  }
+}
+
+body.light .search-input {
+  color: #141414;
+  background-color: white;
+}
+
+body.light .no-results {
+  color: #555;
+}
+
+@media (min-width: 768px) {
+  .header-inner {
+    gap: 16px;
+  }
+
+  .nav {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+body.light .clb-success.error {
+  color: #e03131;
+  background-color: #fdeaea;
+  border-color: #e03131;
+}

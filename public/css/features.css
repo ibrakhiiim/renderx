@@ -1,0 +1,110 @@
+.to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 48px;
+  height: 48px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #141414;
+  background-color: limegreen;
+  border: 2px solid limegreen;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease, color 0.2s ease, visibility 0.3s;
+  z-index: 998;
+}
+.to-top.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.to-top:hover {
+  color: limegreen;
+  background-color: #141414;
+}
+
+.fav-counter {
+  padding: 8px 16px;
+  font-weight: 700;
+  color: limegreen;
+  background-color: #2e2e2e;
+  border: 1px solid limegreen;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.catalog .card {
+  position: relative;
+}
+.fav-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: white;
+  background-color: rgba(20, 20, 20, 0.75);
+  border: 1px solid #c9d4da;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.fav-btn:hover,
+.fav-btn.active {
+  color: #141414;
+  background-color: limegreen;
+  border-color: limegreen;
+}
+
+@media (max-width: 767px) {
+  .fav-counter { padding: 6px 12px; }
+  .to-top { right: 16px; bottom: 16px; }
+}
+
+.burger {
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+}
+@media (max-width: 767px) {
+  .header.menu-open .nav { display: block; }
+  .header.menu-open .burger span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+  .header.menu-open .burger span:nth-child(2) { opacity: 0; }
+  .header.menu-open .burger span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+}
+
+.catalog-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.search-input {
+  padding: 12px 18px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: white;
+  background-color: #1b1b1b;
+  border: 1px solid #c9d4da;
+  border-radius: 999px;
+}
+.search-input:focus {
+  outline: none;
+  border-color: limegreen;
+}
+#name-filter { flex: 1 1 260px; }
+.card.is-hidden { display: none !important; }
+.no-results {
+  margin-top: 24px;
+  text-align: center;
+  color: #c9d4da;
+}
+@media (max-width: 767px) {
+  .search-input { flex: 1 1 100%; }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/features.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/job.css">
+    <script src="js/common.js" defer></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/job.js" defer></script>
+    <title>RenderX - онлайн магазин видеокарт | Вакансии</title>
+</head>
+<body>
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="logo">RenderX</a>
+        <button type="button" class="burger" aria-label="Меню" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">О нас</a></li>
+                <li><a href="catalog.html" class="nav-link">Каталог</a></li>
+                <li><a href="collaboration.html" class="nav-link">Сотрудничество</a></li>
+                <li><a href="vacancy.html" class="nav-link active">Вакансии</a></li>
+                <li><a href="#contact" class="nav-link">Контакты</a></li>
+            </ul>
+        </nav>
+        <button class="theme-toggle" type="button" aria-label="Сменить тему">☀️</button>
+    </div>
+</header>
+
+<main class="vacancy-main">
+    
+        <section class="container vacancy-section">
+            <div class="vacancy-hero">
+                <h1 class="vacancy-hero-title">Свободные вакансии</h1>
+                <p class="vacancy-hero-text">RenderX — ведущий онлайн-магазин видеокарт по всему Казахстану с самыми выгодными ценами. Наш магазин предназначен для тех, кто хочет больше от своего ПК. Мы развиваемся, расширяем команду и ищем людей, которым интересны технологии и современное железо.</p>
+                <h2 class="vacancy-hero-slogan">Создавай будущее вместе с нами!</h2>
+            </div>
+            <div class="vacancy-hero-media">
+                <img src="img/ofice.webp" alt="Офис RenderX" class="vacancy-hero-img">
+            </div>
+        </section>
+
+        <section class="container vacancy-cards">
+            <article class="vacancy-card">
+                <div class="vacancy-card-icon">
+                    <img src="img/call-center.svg" alt="Иконка колл-центра">
+                </div>
+                <div class="vacancy-card-body">
+                    <h3 class="vacancy-card-title">Оператор колл-центра</h3>
+                    <p class="vacancy-card-text">Оператор колл-центра — это специалист, который выступает главным связующим звеном между клиентами и компанией, обрабатывая входящие и исходящие обращения по телефону, в чатах, мессенджерах и электронной почте.</p>
+                </div>
+                <div class="vacancy-card-button">
+                    <button class="button job-open" type="button" data-vacancy="Оператор колл-центра">Заполнить анкету</button>
+                </div>
+            </article>
+
+            <article class="vacancy-card">
+                <div class="vacancy-card-icon">
+                    <img src="img/web-design.svg" alt="Иконка веб-дизайна">
+                </div>
+                <div class="vacancy-card-body">
+                    <h3 class="vacancy-card-title">Веб-дизайнер</h3>
+                    <p class="vacancy-card-text">Который сделает нам нормальный сайт.</p>
+                </div>
+                <div class="vacancy-card-button">
+                    <button class="button job-open" type="button" data-vacancy="Веб-дизайнер">Заполнить анкету</button>
+                </div>
+            </article>
+        </section>
+
+        <dialog class="job-dialog" id="job-dialog" aria-labelledby="job-title">
+            <form class="job-form" id="job-form" novalidate>
+                <button class="job-close" type="button" id="job-close" aria-label="Закрыть">×</button>
+                <h2 class="job-title" id="job-title">Анкета кандидата</h2>
+                <p class="job-vacancy">Вакансия: <strong id="job-vacancy-name"></strong></p>
+                <input type="hidden" name="vacancy" id="job-vacancy">
+
+                <div class="job-field">
+                    <label class="job-label" for="job-name">Имя и фамилия</label>
+                    <input class="job-input" type="text" id="job-name" name="name" placeholder="Айгерим Нурланова" autocomplete="name" required>
+                    <span class="job-error"></span>
+                </div>
+                <div class="job-field">
+                    <label class="job-label" for="job-phone">Телефон</label>
+                    <input class="job-input" type="tel" id="job-phone" name="phone" placeholder="+7 701 123 45 67" autocomplete="tel" required>
+                    <span class="job-error"></span>
+                </div>
+                <div class="job-field">
+                    <label class="job-label" for="job-resume">Ссылка на резюме <span class="job-optional">(необязательно)</span></label>
+                    <input class="job-input" type="url" id="job-resume" name="resume_url" placeholder="https://hh.kz/resume/... или ссылка на Google Drive">
+                    <span class="job-error"></span>
+                </div>
+
+                <button class="button job-submit" type="submit">Отправить анкету</button>
+                <p class="job-result" id="job-result" role="status"></p>
+            </form>
+        </dialog>
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div class="footer-col">
+            <h4 class="footer-title">Страницы</h4>
+            <a href="index.html">О нас</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="collaboration.html">Сотрудничество</a>
+            <a href="vacancy.html">Вакансии</a>
+        </div>
+        <div class="footer-col" id="contact">
+            <h4 class="footer-title">Контакты</h4>
+            <a href="tel:+77070000000">+7 707 000 00 00</a>
+            <a href="mailto:hello@renderx.kz">hello@renderx.kz</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

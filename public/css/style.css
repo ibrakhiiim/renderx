@@ -1,0 +1,477 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: white;
+  background-color: #141414;
+
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+p {
+  color: white;
+}
+
+a {
+  color: white;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Unbounded", Arial, sans-serif;
+  color: white;
+}
+
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  background-color: #141414;
+  border-bottom: 1px solid #2e2e2e;
+}
+
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 70px;
+}
+
+.logo {
+  font-family: "Unbounded", Arial, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: limegreen;
+}
+
+.nav-list {
+  display: flex;
+  gap: 36px;
+}
+
+.nav-link {
+  font-weight: 600;
+  padding: 8px 0;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: limegreen;
+}
+
+.burger {
+  display: none;
+}
+
+.vacancy-main {
+  padding: 40px 0 60px;
+}
+
+.vacancy-section {
+  width: 100%;
+  margin: 0 auto 32px;
+  background-color: #1b1b1b;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40px;
+  gap: 36px;
+  box-shadow: 0 8px 30px #0b0b0b;
+  border: 1px solid #2e2e2e;
+}
+
+.vacancy-hero {
+  flex: 1 1 52%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.vacancy-hero-title {
+  font-size: 2.3rem;
+  line-height: 1.25;
+  margin-bottom: 18px;
+  color: white;
+}
+
+.vacancy-hero-text {
+  font-size: 1rem;
+  margin-bottom: 20px;
+}
+
+.vacancy-hero-slogan {
+  font-size: 1.25rem;
+  color: limegreen;
+  font-weight: 700;
+}
+
+.vacancy-hero-media {
+  flex: 1 1 48%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.vacancy-hero-img {
+  width: 100%;
+  height: auto;
+  max-height: 380px;
+  object-fit: contain;
+  border-radius: 5%;
+}
+
+.vacancy-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.vacancy-card {
+  width: 100%;
+  margin: 0 auto;
+  background-color: #1b1b1b;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  padding: 24px 30px;
+  gap: 24px;
+  border: 1px solid #2e2e2e;
+}
+
+.vacancy-card-icon {
+  flex: 0 0 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #2e2e2e;
+  border-radius: 20px;
+  padding: 12px;
+}
+
+.vacancy-card-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vacancy-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vacancy-card-title {
+  font-size: 1.25rem;
+  margin-bottom: 8px;
+}
+
+.vacancy-card-text {
+  font-size: 1rem;
+}
+
+.vacancy-card-button {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button {
+  display: inline-block;
+  padding: 15px 30px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+  background-color: #2e2e2e;
+  border: 1px solid #c9d4da;
+  border-radius: 999px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.button:hover {
+  background-color: limegreen;
+  color: #141414;
+  border-color: limegreen;
+
+}
+
+.footer {
+  padding: 56px 0;
+  background-color: #1b1b1b;
+  border-top: 1px solid #2e2e2e;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 280px;
+}
+
+.footer-title {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.footer a {
+  transition: color 0.2s ease;
+}
+
+.footer a:hover {
+  color: limegreen;
+}
+
+@media (max-width: 1024px) {
+  .container {
+    width: 92%;
+  }
+
+  .nav-list {
+    gap: 22px;
+  }
+
+  .vacancy-main {
+    padding: 30px 0 50px;
+  }
+
+  .vacancy-section {
+    padding: 28px;
+    gap: 24px;
+    border-radius: 22px;
+  }
+
+  .vacancy-hero-title {
+    font-size: 1.85rem;
+    margin-bottom: 14px;
+  }
+
+  .vacancy-hero-text {
+    font-size: 1rem;
+    margin-bottom: 18px;
+  }
+
+  .vacancy-hero-slogan {
+    font-size: 1.25rem;
+  }
+
+  .vacancy-hero-img {
+    max-height: 300px;
+    border-radius: 18px;
+  }
+
+  .vacancy-card {
+    padding: 20px 22px;
+    gap: 18px;
+    border-radius: 20px;
+  }
+
+  .vacancy-card-icon {
+    flex: 0 0 72px;
+    height: 72px;
+    border-radius: 16px;
+  }
+
+  .vacancy-card-title {
+    font-size: 1.15rem;
+  }
+
+  .vacancy-card-text {
+    font-size: 1rem;
+  }
+
+  .button {
+    padding: 13px 22px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .container {
+    width: 92%;
+  }
+
+  .header-inner {
+    height: 64px;
+    position: relative;
+  }
+
+  .burger {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    cursor: pointer;
+  }
+
+  .burger span {
+    display: block;
+    width: 28px;
+    height: 3px;
+    background-color: white;
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    width: 100%;
+    background-color: #171717;
+    border-bottom: 1px solid #2e2e2e;
+    box-shadow: 0 12px 30px #0b0b0b;
+    padding: 24px 0;
+  }
+
+  .nav-list {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-link {
+    font-size: 1rem;
+    padding: 8px 16px;
+  }
+
+  .vacancy-main {
+    padding: 20px 0 40px;
+  }
+
+  .vacancy-section {
+    flex-direction: column;
+    text-align: center;
+    padding: 22px 16px;
+    gap: 20px;
+    border-radius: 18px;
+    margin-bottom: 20px;
+  }
+
+  .vacancy-hero {
+    align-items: center;
+  }
+
+  .vacancy-hero-title {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+  }
+
+  .vacancy-hero-text {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .vacancy-hero-slogan {
+    font-size: 1rem;
+  }
+
+  div.vacancy-hero-img {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  img.vacancy-hero-img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 16px;
+  }
+
+  .vacancy-cards {
+    gap: 16px;
+  }
+
+  .vacancy-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px 16px;
+    gap: 16px;
+    border-radius: 18px;
+  }
+
+  .vacancy-card-icon {
+    margin: 0 auto;
+    flex: 0 0 64px;
+    height: 64px;
+    border-radius: 16px;
+  }
+
+  .vacancy-card-body {
+    text-align: center;
+  }
+
+  .vacancy-card-title {
+    font-size: 1.25rem;
+    margin-bottom: 6px;
+  }
+
+  .vacancy-card-text {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .vacancy-card-button {
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .button {
+    width: 100%;
+    max-width: 320px;
+    padding: 13px 20px;
+    font-size: 1rem;
+  }
+
+  .footer {
+    padding: 40px 0;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 28px;
+  }
+
+  .footer-col {
+    align-items: center;
+    max-width: 100%;
+  }
+}
