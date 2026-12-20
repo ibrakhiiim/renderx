@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/theme.css">
     <script src="js/main.js" defer></script>
     <script src="js/common.js" defer></script>
+    <script src="js/catalog.js" defer></script>
     <title>RenderX - онлайн магазин видеокарт | Каталог</title>
 </head>
 <body>
@@ -66,72 +67,8 @@
           </div>
         </div>
 
-        <div class="cards">
-          <article class="card" data-brand="NVIDIA" style="--rank: 3">
-            <img src="img/gpu-rtx-4060.svg" alt="Видеокарта GeForce RTX 4060" class="card-img">
-            <div class="card-body">
-              <h3 class="card-title">GeForce RTX 4060</h3>
-              <p class="card-text">8 ГБ GDDR6, 115 Вт. Для игр в Full HD.</p>
-              <p class="card-price">189 000 ₸</p>
-            </div>
-          </article>
-          <article class="card" data-brand="NVIDIA" style="--rank: 5">
-            <img src="img/gpu-rtx-4070-super.svg" alt="Видеокарта GeForce RTX 4070 SUPER" class="card-img">
-            <div class="card-body">
-              <h3 class="card-title">GeForce RTX 4070 SUPER</h3>
-              <p class="card-text">12 ГБ GDDR6X, 220 Вт. Для 1440p и рендера.</p>
-              <p class="card-price">389 000 ₸</p>
-            </div>
-          </article>
-          <article class="card" data-brand="NVIDIA" style="--rank: 8">
-            <img src="img/gpu-rtx-4080-super.svg" alt="Видеокарта GeForce RTX 4080 SUPER" class="card-img">
-            <div class="card-body">
-              <h3 class="card-title">GeForce RTX 4080 SUPER</h3>
-              <p class="card-text">16 ГБ GDDR6X, 320 Вт. Для 4K и видеомонтажа.</p>
-              <p class="card-price">679 000 ₸</p>
-            </div>
-          </article>
-          <article class="card" data-brand="NVIDIA" style="--rank: 6">
-            <img src="img/gpu-rtx-5070.svg" alt="Видеокарта GeForce RTX 5070" class="card-img">
-            <div class="card-body">
-              <h3 class="card-title">GeForce RTX 5070</h3>
-              <p class="card-text">12 ГБ GDDR7, 250 Вт. Для 1440p и нейросетей.</p>
-              <p class="card-price">429 000 ₸</p>
-            </div>
-          </article>
-          <article class="card" data-brand="AMD" style="--rank: 2">
-            <img src="img/gpu-rx-7600.svg" alt="Видеокарта Radeon RX 7600" class="card-img">
-            <div class="card-body">
-              <h3 class="card-title">Radeon RX 7600</h3>
-              <p class="card-text">8 ГБ GDDR6, 165 Вт. Для игр в Full HD.</p>
-              <p class="card-price">159 000 ₸</p>
-            </div>
-          </article>
-          <article class="card" data-brand="AMD" style="--rank: 4">
-            <img src="img/gpu-rx-7800-xt.svg" alt="Видеокарта Radeon RX 7800 XT" class="card-img">
-            <div class="card-body">
-              <h3 class="card-title">Radeon RX 7800 XT</h3>
-              <p class="card-text">16 ГБ GDDR6, 263 Вт. Для 1440p с запасом.</p>
-              <p class="card-price">309 000 ₸</p>
-            </div>
-          </article>
-          <article class="card" data-brand="AMD" style="--rank: 7">
-            <img src="img/gpu-rx-7900-xtx.svg" alt="Видеокарта Radeon RX 7900 XTX" class="card-img">
-            <div class="card-body">
-              <h3 class="card-title">Radeon RX 7900 XTX</h3>
-              <p class="card-text">24 ГБ GDDR6, 355 Вт. Для 4K и тяжёлых 3D-сцен.</p>
-              <p class="card-price">569 000 ₸</p>
-            </div>
-          </article>
-          <article class="card" data-brand="Intel" style="--rank: 1">
-            <img src="img/gpu-arc-b580.svg" alt="Видеокарта Intel Arc B580" class="card-img">
-            <div class="card-body">
-              <h3 class="card-title">Intel Arc B580</h3>
-              <p class="card-text">12 ГБ GDDR6, 190 Вт. Бюджетный выбор для 1440p.</p>
-              <p class="card-price">149 000 ₸</p>
-            </div>
-          </article>
-        </div>
+        <p class="cards-status" id="cards-status" role="status">Загрузка каталога…</p>
+        <div class="cards" id="cards"></div>
       </div>
     </section>
 </main>
