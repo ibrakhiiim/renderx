@@ -1,0 +1,279 @@
+.catalog {
+  padding: 40px 0 60px;
+}
+
+.catalog-head {
+  margin-bottom: 28px;
+}
+
+.catalog-title {
+  font-size: 2.3rem;
+  line-height: 1.25;
+  margin-bottom: 10px;
+}
+
+.catalog-title span {
+  color: limegreen;
+}
+
+.catalog-subtitle {
+  color: #c9d4da;
+}
+
+.ctl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.filters-toggle {
+  display: none;
+}
+
+.catalog:has(#filters-toggle:focus-visible) .filters-toggle {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+.catalog-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-btn {
+  display: inline-block;
+  padding: 10px 22px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: white;
+  background-color: #2e2e2e;
+  border: 1px solid #c9d4da;
+  border-radius: 999px;
+  cursor: pointer;
+  text-align: center;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover,
+.catalog:has(#f-all:checked) label[for="f-all"],
+.catalog:has(#f-nvidia:checked) label[for="f-nvidia"],
+.catalog:has(#f-amd:checked) label[for="f-amd"],
+.catalog:has(#f-intel:checked) label[for="f-intel"],
+.catalog:has(#s-def:checked) label[for="s-def"],
+.catalog:has(#s-asc:checked) label[for="s-asc"],
+.catalog:has(#s-desc:checked) label[for="s-desc"] {
+  background-color: limegreen;
+  color: #141414;
+  border-color: limegreen;
+}
+
+.catalog:has(#f-all:focus-visible) label[for="f-all"],
+.catalog:has(#f-nvidia:focus-visible) label[for="f-nvidia"],
+.catalog:has(#f-amd:focus-visible) label[for="f-amd"],
+.catalog:has(#f-intel:focus-visible) label[for="f-intel"],
+.catalog:has(#s-def:focus-visible) label[for="s-def"],
+.catalog:has(#s-asc:focus-visible) label[for="s-asc"],
+.catalog:has(#s-desc:focus-visible) label[for="s-desc"] {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+.catalog:has(#f-nvidia:checked) .card:not([data-brand="NVIDIA"]),
+.catalog:has(#f-amd:checked) .card:not([data-brand="AMD"]),
+.catalog:has(#f-intel:checked) .card:not([data-brand="Intel"]) {
+  display: none;
+}
+
+.catalog:has(#s-asc:checked) .card {
+  order: var(--rank);
+}
+
+.catalog:has(#s-desc:checked) .card {
+  order: calc(100 - var(--rank));
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.card {
+  width: calc((100% - 2 * 24px) / 3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #1b1b1b;
+  border: 1px solid #2e2e2e;
+  border-radius: 24px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  border-color: limegreen;
+  transform: translateY(-4px);
+}
+
+.card-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background-color: #232323;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+  padding: 20px 24px 24px;
+}
+
+.card-title {
+  font-size: 1.15rem;
+}
+
+.card-text {
+  font-size: 0.95rem;
+  color: #c9d4da;
+}
+
+.card-price {
+  margin-top: auto;
+  padding-top: 8px;
+  font-family: "Unbounded", Arial, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: limegreen;
+}
+
+@media (max-width: 1024px) {
+  .catalog {
+    padding: 30px 0 50px;
+  }
+
+  .catalog-title {
+    font-size: 1.85rem;
+  }
+
+  .card {
+    width: calc((100% - 24px) / 2);
+  }
+}
+
+@media (max-width: 767px) {
+  .catalog {
+    padding: 20px 0 40px;
+  }
+
+  .catalog-title {
+    font-size: 1.5rem;
+  }
+
+  .filters-toggle {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px;
+    font-weight: 700;
+    color: white;
+    background-color: #2e2e2e;
+    border: 1px solid #c9d4da;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+
+  .filters-toggle:hover {
+    background-color: limegreen;
+    color: #141414;
+    border-color: limegreen;
+  }
+
+  .filters-icon {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .filters-icon span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background-color: currentColor;
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .catalog-toolbar {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 16px 0 28px;
+    padding: 16px;
+    background-color: #1b1b1b;
+    border: 1px solid #2e2e2e;
+    border-radius: 20px;
+  }
+
+  #filters-toggle:checked ~ .catalog-toolbar {
+    display: flex;
+  }
+
+  #filters-toggle:checked + .filters-toggle .filters-icon span:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  #filters-toggle:checked + .filters-toggle .filters-icon span:nth-child(2) {
+    opacity: 0;
+  }
+
+  #filters-toggle:checked + .filters-toggle .filters-icon span:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  .filters {
+    gap: 8px;
+  }
+
+  .filter-btn {
+    flex: 1 1 auto;
+    padding: 10px 14px;
+  }
+
+  .card {
+    width: 100%;
+  }
+}
+
+/* Final project: статус загрузки каталога с сервера */
+.cards-status {
+  margin-bottom: 24px;
+  color: #c9d4da;
+}
+
+.cards-status.is-error {
+  color: #ff6b6b;
+}
+
+body.light .cards-status {
+  color: #555;
+}
+
+body.light .cards-status.is-error {
+  color: #e03131;
+}
