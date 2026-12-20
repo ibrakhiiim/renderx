@@ -1,0 +1,178 @@
+/* Final project: окно с анкетой на вакансию */
+.job-dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 0;
+  color: white;
+  background-color: #1b1b1b;
+  border: 1px solid #2e2e2e;
+  border-radius: 24px;
+}
+
+.job-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+.job-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 28px 28px;
+}
+
+.job-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: white;
+  background-color: #2e2e2e;
+  border: 1px solid #c9d4da;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.job-close:hover {
+  color: #141414;
+  background-color: limegreen;
+  border-color: limegreen;
+}
+
+.job-title {
+  font-size: 1.4rem;
+  padding-right: 40px;
+}
+
+.job-vacancy {
+  color: #c9d4da;
+}
+
+.job-vacancy strong {
+  color: limegreen;
+}
+
+.job-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.job-label {
+  font-weight: 600;
+}
+
+.job-input {
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: white;
+  background-color: #141414;
+  border: 1px solid #c9d4da;
+  border-radius: 12px;
+}
+
+.job-input:focus {
+  outline: none;
+  border-color: limegreen;
+}
+
+.job-input.invalid {
+  border-color: #ff5c5c;
+}
+
+.job-error {
+  font-size: 0.85rem;
+  color: #ff5c5c;
+}
+
+.job-submit {
+  margin-top: 6px;
+}
+
+.job-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.job-result {
+  display: none;
+  padding: 14px 18px;
+  font-weight: 600;
+  color: limegreen;
+  background-color: #1f3320;
+  border: 1px solid limegreen;
+  border-radius: 10px;
+}
+
+.job-result.show {
+  display: block;
+}
+
+.job-result.error {
+  color: #ff5c5c;
+  background-color: #3a1f1f;
+  border-color: #ff5c5c;
+}
+
+/* Светлая тема */
+body.light .job-dialog {
+  color: #141414;
+  background-color: white;
+  border-color: #dde2e6;
+}
+
+body.light .job-vacancy {
+  color: #555;
+}
+
+body.light .job-vacancy strong {
+  color: #1e8f1e;
+}
+
+body.light .job-input {
+  color: #141414;
+  background-color: white;
+  border-color: #c5ccd2;
+}
+
+body.light .job-close {
+  color: #141414;
+  background-color: white;
+}
+
+body.light .job-result {
+  color: #1e8f1e;
+  background-color: #e6f6e6;
+  border-color: #1e8f1e;
+}
+
+body.light .job-result.error {
+  color: #e03131;
+  background-color: #fdeaea;
+  border-color: #e03131;
+}
+
+@media (max-width: 767px) {
+  .job-form {
+    padding: 28px 18px 20px;
+  }
+
+  .job-title {
+    font-size: 1.2rem;
+  }
+}
+
+.job-optional {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #c9d4da;
+}
+
+body.light .job-optional {
+  color: #555;
+}
