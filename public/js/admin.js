@@ -1,12 +1,4 @@
-// Final project: админ-панель.
-// 1) Заявки партнёров: список, фильтр, статус   — GET / PATCH /api/applications
-// 2) Отклики на вакансии: список, фильтр, статус — GET / PATCH /api/job-applications
-// 3) Продажи: запись продажи, история, выручка  — GET / POST / DELETE /api/sales
-// 4) Видеокарты: добавить, изменить, скрыть, удалить — /api/products
-// Данные посетителей выводим только через textContent — без innerHTML.
-
-// Статусы: код в базе → название в админке
-const APP_STATUS_LABELS = {
+const APP_STATUSES = {
   new: "Новая",
   accepted: "Принята",
   processing: "В обработке",
@@ -16,7 +8,7 @@ const APP_STATUS_LABELS = {
   cancelled: "Отменена",
 };
 
-const JOB_STATUS_LABELS = {
+const JOB_STATUSES = {
   new: "Новый",
   review: "На рассмотрении",
   interview: "Собеседование",
@@ -24,29 +16,22 @@ const JOB_STATUS_LABELS = {
   rejected: "Отказ",
 };
 
-let applications = [];    // заявки партнёров
-let jobApplications = []; // отклики на вакансии
-let sales = [];           // продажи
-let products = [];        // все видеокарты (и скрытые тоже)
-let editingId = null;     // id видеокарты, которую редактируем (null = добавляем новую)
-
-// ================= ОБЩИЕ ФУНКЦИИ =================
+let products = [];
+let sales = [];
+let editingId = null;
 
 function formatPrice(price) {
   return Number(price).toLocaleString("ru-RU") + " ₸";
 }
 
-function formatDateTime(value) {
+function formatDate(value) {
   return new Date(value).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
 }
 
-// "2026-12-20" → "20.12.2026"
 function formatDay(value) {
-  const [year, month, day] = value.split("-");
-  return `${day}.${month}.${year}`;
+  return value.split("-").reverse().join(".");
 }
 
-// Сегодняшняя дата в формате YYYY-MM-DD (для поля type="date")
 function today() {
   const d = new Date();
   const month = String(d.getMonth() + 1).padStart(2, "0");
@@ -63,17 +48,23 @@ function errorText(error) {
   return error.message === "Failed to fetch" ? "Сервер не отвечает." : error.message;
 }
 
-// Ответ сервера с ошибкой → текст ошибки
-async function readError(response, fallback) {
-  try {
-    const result = await response.json();
-    return result.error || fallback;
-  } catch {
-    return fallback;
+async function api(url, method = "GET", data) {
+  const options = { method };
+  if (data) {
+    options.headers = { "Content-Type": "application/json" };
+    options.body = JSON.stringify(data);
   }
+  const response = await fetch(url, options);
+  if (response.status === 204) {
+    return null;
+  }
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.error || "Ошибка сервера");
+  }
+  return result;
 }
 
-// Строка таблицы из списка значений (каждое — текст или готовый элемент)
 function createRow(values) {
   const row = document.createElement("tr");
   values.forEach((value) => {
@@ -88,121 +79,45 @@ function createRow(values) {
   return row;
 }
 
-// Выпадающий список статусов. onChange(новыйСтатус) должен вернуть Promise.
-function createStatusSelect(labels, item, onChange) {
+function createButton(text, extraClass, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "admin-btn admin-btn-small " + extraClass;
+  button.textContent = text;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function createStatusSelect(labels, item, url, onSaved) {
   const select = document.createElement("select");
   select.className = "status-select";
-  select.dataset.status = item.status; // по нему CSS красит select в цвет статуса
+  select.dataset.status = item.status;
   select.setAttribute("aria-label", "Статус №" + item.id);
 
-  Object.keys(labels).forEach((code) => {
+  for (const code in labels) {
     const option = document.createElement("option");
     option.value = code;
     option.textContent = labels[code];
     select.append(option);
-  });
+  }
   select.value = item.status;
 
   select.addEventListener("change", async () => {
-    select.disabled = true;
     try {
-      await onChange(select.value);
+      const updated = await api(`${url}/${item.id}`, "PATCH", { status: select.value });
+      item.status = updated.status;
+      onSaved();
     } catch (error) {
-      select.value = item.status; // не получилось — возвращаем старый статус
+      select.value = item.status;
       alert(errorText(error));
-    } finally {
-      select.disabled = false;
     }
   });
   return select;
 }
 
-// PATCH-запрос смены статуса; возвращает обновлённую запись
-async function patchStatus(url, status) {
-  const response = await fetch(url, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status }),
-  });
-  if (!response.ok) {
-    throw new Error(await readError(response, "Не удалось сменить статус."));
-  }
-  return response.json();
-}
-
-// Показать таблицу или текст «пусто / ошибка» вместо неё
-function toggleTable(table, statusEl, text) {
-  if (text) {
-    table.hidden = true;
-    statusEl.hidden = false;
-    showMessage(statusEl, text, false);
-  } else {
-    table.hidden = false;
-    statusEl.hidden = true;
-  }
-}
-
-// ================= 1. ЗАЯВКИ ПАРТНЁРОВ =================
-
-const appsStatus = document.querySelector("#apps-status");
-const appsTable = document.querySelector("#apps-table");
-const appsBody = document.querySelector("#apps-body");
-const appsFilter = document.querySelector("#apps-filter");
-
-function renderApplications() {
-  const filter = appsFilter.value;
-  const visible = filter === "all" ? applications : applications.filter((app) => app.status === filter);
-
-  appsBody.replaceChildren();
-  visible.forEach((app) => {
-    const select = createStatusSelect(APP_STATUS_LABELS, app, async (status) => {
-      const updated = await patchStatus(`/api/applications/${app.id}`, status);
-      app.status = updated.status;
-      renderApplications();
-    });
-    appsBody.append(createRow([
-      app.id, select, formatDateTime(app.created_at), app.company, app.name, app.phone,
-      app.email || "—", app.business_type, app.volume + " шт.", app.message || "—",
-    ]));
-  });
-
-  if (applications.length === 0) {
-    toggleTable(appsTable, appsStatus, "Заявок пока нет.");
-  } else if (visible.length === 0) {
-    toggleTable(appsTable, appsStatus, "Нет заявок с таким статусом.");
-  } else {
-    toggleTable(appsTable, appsStatus, "");
-  }
-}
-
-async function loadApplications() {
-  showMessage(appsStatus, "Загрузка…", false);
-  appsStatus.hidden = false;
-  try {
-    const response = await fetch("/api/applications");
-    if (!response.ok) throw new Error("Status " + response.status);
-    applications = await response.json();
-    renderApplications();
-  } catch (error) {
-    appsTable.hidden = true;
-    showMessage(appsStatus, "Не удалось загрузить заявки. Сервер не отвечает.", true);
-  }
-}
-
-// ================= 2. ОТКЛИКИ НА ВАКАНСИИ =================
-
-const jobsStatus = document.querySelector("#jobs-status");
-const jobsTable = document.querySelector("#jobs-table");
-const jobsBody = document.querySelector("#jobs-body");
-const jobsFilter = document.querySelector("#jobs-filter");
-
 function createResumeLink(url) {
-  if (!url) {
-    return "—"; // резюме не приложили
-  }
-  // Сервер принимает только ссылки http:// и https://, но проверяем ещё раз
-  if (!/^https?:\/\//.test(url)) {
-    return url;
+  if (!url || !/^https?:\/\//.test(url)) {
+    return url || "—";
   }
   const link = document.createElement("a");
   link.className = "admin-link";
@@ -213,109 +128,93 @@ function createResumeLink(url) {
   return link;
 }
 
-function renderJobApplications() {
-  const filter = jobsFilter.value;
-  const visible = filter === "all" ? jobApplications : jobApplications.filter((job) => job.status === filter);
+function setupStatusTable(prefix, url, labels, getColumns) {
+  const table = document.querySelector(`#${prefix}-table`);
+  const body = document.querySelector(`#${prefix}-body`);
+  const statusText = document.querySelector(`#${prefix}-status`);
+  const filter = document.querySelector(`#${prefix}-filter`);
+  let items = [];
 
-  jobsBody.replaceChildren();
-  visible.forEach((job) => {
-    const select = createStatusSelect(JOB_STATUS_LABELS, job, async (status) => {
-      const updated = await patchStatus(`/api/job-applications/${job.id}`, status);
-      job.status = updated.status;
-      renderJobApplications();
+  function render() {
+    const visible = filter.value === "all" ? items : items.filter((item) => item.status === filter.value);
+    body.replaceChildren();
+    visible.forEach((item) => {
+      const select = createStatusSelect(labels, item, url, render);
+      body.append(createRow([item.id, select, formatDate(item.created_at), ...getColumns(item)]));
     });
-    jobsBody.append(createRow([
-      job.id, select, formatDateTime(job.created_at), job.vacancy, job.name, job.phone,
-      createResumeLink(job.resume_url),
-    ]));
-  });
-
-  if (jobApplications.length === 0) {
-    toggleTable(jobsTable, jobsStatus, "Откликов пока нет.");
-  } else if (visible.length === 0) {
-    toggleTable(jobsTable, jobsStatus, "Нет откликов с таким статусом.");
-  } else {
-    toggleTable(jobsTable, jobsStatus, "");
+    table.hidden = visible.length === 0;
+    statusText.hidden = visible.length > 0;
+    showMessage(statusText, items.length === 0 ? "Пока пусто." : "Нет записей с таким статусом.", false);
   }
+
+  async function load() {
+    statusText.hidden = false;
+    showMessage(statusText, "Загрузка…", false);
+    try {
+      items = await api(url);
+      render();
+    } catch (error) {
+      table.hidden = true;
+      showMessage(statusText, errorText(error), true);
+    }
+  }
+
+  filter.addEventListener("change", render);
+  document.querySelector(`#${prefix}-refresh`).addEventListener("click", load);
+  load();
 }
 
-async function loadJobApplications() {
-  showMessage(jobsStatus, "Загрузка…", false);
-  jobsStatus.hidden = false;
-  try {
-    const response = await fetch("/api/job-applications");
-    if (!response.ok) throw new Error("Status " + response.status);
-    jobApplications = await response.json();
-    renderJobApplications();
-  } catch (error) {
-    jobsTable.hidden = true;
-    showMessage(jobsStatus, "Не удалось загрузить отклики. Сервер не отвечает.", true);
-  }
-}
+setupStatusTable("apps", "/api/applications", APP_STATUSES, (app) => [
+  app.company, app.name, app.phone, app.email || "—", app.business_type, app.volume + " шт.", app.message || "—",
+]);
 
-// ================= 3. ПРОДАЖИ =================
-
-const salesStatus = document.querySelector("#sales-status");
-const salesTable = document.querySelector("#sales-table");
-const salesBody = document.querySelector("#sales-body");
-const salesRevenue = document.querySelector("#sales-revenue");
-const salesCount = document.querySelector("#sales-count");
-const salesNumber = document.querySelector("#sales-number");
+setupStatusTable("jobs", "/api/job-applications", JOB_STATUSES, (job) => [
+  job.vacancy, job.name, job.phone, createResumeLink(job.resume_url),
+]);
 
 const saleForm = document.querySelector("#sale-form");
 const saleProduct = document.querySelector("#s-product");
-const saleSubmit = document.querySelector("#sale-submit");
 const saleMessage = document.querySelector("#sale-message");
 const salePreview = document.querySelector("#sale-preview");
+const salesStatus = document.querySelector("#sales-status");
 
 function renderSales() {
-  // Итоги: выручка, сколько штук продано, сколько продаж
   const revenue = sales.reduce((sum, sale) => sum + Number(sale.total), 0);
   const pieces = sales.reduce((sum, sale) => sum + sale.quantity, 0);
-  salesRevenue.textContent = formatPrice(revenue);
-  salesCount.textContent = pieces + " шт.";
-  salesNumber.textContent = sales.length;
+  document.querySelector("#sales-revenue").textContent = formatPrice(revenue);
+  document.querySelector("#sales-count").textContent = pieces + " шт.";
+  document.querySelector("#sales-number").textContent = sales.length;
 
-  salesBody.replaceChildren();
+  const body = document.querySelector("#sales-body");
+  body.replaceChildren();
   sales.forEach((sale) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "admin-btn admin-btn-small admin-btn-danger";
-    button.textContent = "Удалить";
-    button.addEventListener("click", () => deleteSale(sale));
-
-    salesBody.append(createRow([
-      formatDay(sale.sold_at), sale.product_name, sale.customer,
-      formatPrice(sale.price), sale.quantity + " шт.", formatPrice(sale.total), button,
+    body.append(createRow([
+      formatDay(sale.sold_at), sale.product_name, sale.customer, formatPrice(sale.price),
+      sale.quantity + " шт.", formatPrice(sale.total),
+      createButton("Удалить", "admin-btn-danger", () => deleteSale(sale)),
     ]));
   });
 
-  toggleTable(salesTable, salesStatus, sales.length === 0 ? "Продаж пока нет." : "");
+  document.querySelector("#sales-table").hidden = sales.length === 0;
+  salesStatus.hidden = sales.length > 0;
+  showMessage(salesStatus, "Продаж пока нет.", false);
 }
 
 async function loadSales() {
-  showMessage(salesStatus, "Загрузка…", false);
-  salesStatus.hidden = false;
   try {
-    const response = await fetch("/api/sales");
-    if (!response.ok) throw new Error("Status " + response.status);
-    sales = await response.json();
+    sales = await api("/api/sales");
     renderSales();
   } catch (error) {
-    salesTable.hidden = true;
-    showMessage(salesStatus, "Не удалось загрузить продажи. Сервер не отвечает.", true);
+    showMessage(salesStatus, errorText(error), true);
   }
 }
 
 async function deleteSale(sale) {
-  if (!confirm(`Удалить запись о продаже «${sale.product_name}» (${formatDay(sale.sold_at)})?`)) {
+  if (!confirm(`Удалить продажу «${sale.product_name}» от ${formatDay(sale.sold_at)}?`)) {
     return;
   }
   try {
-    const response = await fetch(`/api/sales/${sale.id}`, { method: "DELETE" });
-    if (response.status !== 204) {
-      throw new Error(await readError(response, "Не удалось удалить продажу."));
-    }
+    await api(`/api/sales/${sale.id}`, "DELETE");
     sales = sales.filter((s) => s.id !== sale.id);
     renderSales();
   } catch (error) {
@@ -323,49 +222,27 @@ async function deleteSale(sale) {
   }
 }
 
-// Список видеокарт в форме продажи (берём из products)
 function fillSaleProducts() {
   const selected = saleProduct.value;
-  saleProduct.replaceChildren();
-
-  const empty = document.createElement("option");
-  empty.value = "";
-  empty.textContent = "Выберите";
-  saleProduct.append(empty);
-
+  saleProduct.replaceChildren(new Option("Выберите", ""));
   products.forEach((product) => {
-    const option = document.createElement("option");
-    option.value = product.id;
-    option.textContent = `${product.name} — ${formatPrice(product.price)}${product.is_active ? "" : " (скрыта)"}`;
-    saleProduct.append(option);
+    const hidden = product.is_active ? "" : " (скрыта)";
+    saleProduct.append(new Option(`${product.name} — ${formatPrice(product.price)}${hidden}`, product.id));
   });
-
-  saleProduct.value = selected; // если выбранную удалили, станет «Выберите»
+  saleProduct.value = selected;
   updateSalePreview();
 }
 
-// Подсказка «3 × 189 000 ₸ = 567 000 ₸» под формой
 function updateSalePreview() {
   const product = products.find((p) => p.id === Number(saleProduct.value));
   const quantity = Number(saleForm.elements.quantity.value);
-  if (product && Number.isInteger(quantity) && quantity > 0) {
-    salePreview.textContent = `Сумма: ${quantity} × ${formatPrice(product.price)} = ${formatPrice(product.price * quantity)}`;
-  } else {
-    salePreview.textContent = "";
-  }
-}
-
-function checkSaleForm(data) {
-  if (!data.product_id) return "Выберите видеокарту.";
-  if (!Number.isInteger(data.quantity) || data.quantity < 1 || data.quantity > 1000) return "Количество — от 1 до 1000.";
-  if (data.customer.length < 2) return "Введите покупателя (минимум 2 символа).";
-  if (data.sold_at === "") return "Выберите дату продажи.";
-  return "";
+  salePreview.textContent = product && quantity > 0
+    ? `Сумма: ${quantity} × ${formatPrice(product.price)} = ${formatPrice(product.price * quantity)}`
+    : "";
 }
 
 saleForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-
   const data = {
     product_id: Number(saleProduct.value),
     quantity: Number(saleForm.elements.quantity.value),
@@ -373,56 +250,38 @@ saleForm.addEventListener("submit", async (e) => {
     sold_at: saleForm.elements.sold_at.value,
   };
 
-  const error = checkSaleForm(data);
+  let error = "";
+  if (!data.product_id) error = "Выберите видеокарту.";
+  else if (!Number.isInteger(data.quantity) || data.quantity < 1 || data.quantity > 1000) error = "Количество — от 1 до 1000.";
+  else if (data.customer.length < 2) error = "Введите покупателя (минимум 2 символа).";
+  else if (data.sold_at === "") error = "Выберите дату продажи.";
   if (error) {
     showMessage(saleMessage, error, true);
     return;
   }
 
-  saleSubmit.disabled = true;
   try {
-    const response = await fetch("/api/sales", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
-    if (!response.ok) {
-      throw new Error(await readError(response, "Не удалось записать продажу."));
-    }
-    const created = await response.json();
+    const created = await api("/api/sales", "POST", data);
     showMessage(saleMessage, `Продажа записана: ${created.product_name}, ${created.quantity} шт. на ${formatPrice(created.total)}.`, false);
     saleForm.reset();
     saleForm.elements.sold_at.value = today();
     updateSalePreview();
-    await loadSales(); // перечитываем историю, чтобы порядок по дате был правильным
+    loadSales();
   } catch (err) {
     showMessage(saleMessage, errorText(err), true);
-  } finally {
-    saleSubmit.disabled = false;
   }
 });
 
 saleProduct.addEventListener("change", updateSalePreview);
 saleForm.elements.quantity.addEventListener("input", updateSalePreview);
 
-// ================= 4. ВИДЕОКАРТЫ =================
-
-const formTitle = document.querySelector("#form-title");
 const productForm = document.querySelector("#product-form");
 const productSubmit = document.querySelector("#product-submit");
 const productCancel = document.querySelector("#product-cancel");
 const productMessage = document.querySelector("#product-message");
 const productsStatus = document.querySelector("#products-status");
 const productsList = document.querySelector("#products-list");
-
-function createButton(text, extraClass, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "admin-btn admin-btn-small " + extraClass;
-  button.textContent = text;
-  button.addEventListener("click", onClick);
-  return button;
-}
+const formTitle = document.querySelector("#form-title");
 
 function createProductItem(product) {
   const item = document.createElement("li");
@@ -434,13 +293,9 @@ function createProductItem(product) {
   img.src = product.image;
   img.alt = "";
 
-  const info = document.createElement("div");
-  info.className = "admin-item-info";
-
   const name = document.createElement("p");
   name.className = "admin-item-name";
   name.textContent = product.name;
-
   if (!product.is_active) {
     const badge = document.createElement("span");
     badge.className = "admin-badge";
@@ -452,6 +307,8 @@ function createProductItem(product) {
   details.className = "admin-item-details";
   details.textContent = `${product.brand} · ${formatPrice(product.price)} · id ${product.id}`;
 
+  const info = document.createElement("div");
+  info.className = "admin-item-info";
   info.append(name, details);
 
   const buttons = document.createElement("div");
@@ -467,42 +324,19 @@ function createProductItem(product) {
 }
 
 function renderProducts() {
-  productsList.replaceChildren();
-  products.forEach((product) => productsList.append(createProductItem(product)));
-
-  if (products.length === 0) {
-    productsStatus.hidden = false;
-    showMessage(productsStatus, "В каталоге нет видеокарт. Добавьте первую через форму выше.", false);
-  } else {
-    productsStatus.hidden = true;
-  }
-  fillSaleProducts(); // список в форме продажи тоже обновляем
+  productsList.replaceChildren(...products.map(createProductItem));
+  productsStatus.hidden = products.length > 0;
+  showMessage(productsStatus, "В каталоге нет видеокарт. Добавьте первую через форму выше.", false);
+  fillSaleProducts();
 }
 
 async function loadProducts() {
-  showMessage(productsStatus, "Загрузка…", false);
-  productsStatus.hidden = false;
   try {
-    const response = await fetch("/api/products?all=true"); // вместе со скрытыми
-    if (!response.ok) throw new Error("Status " + response.status);
-    products = await response.json();
+    products = await api("/api/products?all=true");
     renderProducts();
   } catch (error) {
-    showMessage(productsStatus, "Не удалось загрузить каталог. Сервер не отвечает.", true);
+    showMessage(productsStatus, errorText(error), true);
   }
-}
-
-// PUT /api/products/:id — отправляем видеокарту целиком
-async function saveProduct(id, data) {
-  const response = await fetch(`/api/products/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) {
-    throw new Error(await readError(response, "Не удалось сохранить видеокарту."));
-  }
-  return response.json();
 }
 
 function replaceProduct(updated) {
@@ -512,22 +346,18 @@ function replaceProduct(updated) {
 
 async function toggleActive(product) {
   try {
-    const updated = await saveProduct(product.id, { ...product, is_active: !product.is_active });
-    replaceProduct(updated);
+    replaceProduct(await api(`/api/products/${product.id}`, "PUT", { ...product, is_active: !product.is_active }));
   } catch (error) {
     alert(errorText(error));
   }
 }
 
 async function deleteProduct(product) {
-  if (!confirm(`Удалить «${product.name}» навсегда? Если нужно только убрать из каталога — нажмите «Скрыть». История продаж сохранится.`)) {
+  if (!confirm(`Удалить «${product.name}» навсегда? Чтобы только убрать из каталога, нажмите «Скрыть».`)) {
     return;
   }
   try {
-    const response = await fetch(`/api/products/${product.id}`, { method: "DELETE" });
-    if (response.status !== 204) {
-      throw new Error(await readError(response, "Не удалось удалить видеокарту."));
-    }
+    await api(`/api/products/${product.id}`, "DELETE");
     products = products.filter((p) => p.id !== product.id);
     if (editingId === product.id) {
       stopEdit();
@@ -540,19 +370,14 @@ async function deleteProduct(product) {
 
 function startEdit(product) {
   editingId = product.id;
-  productForm.elements.name.value = product.name;
-  productForm.elements.brand.value = product.brand;
-  productForm.elements.description.value = product.description;
-  productForm.elements.price.value = product.price;
-  productForm.elements.image.value = product.image;
-
+  for (const field of ["name", "brand", "description", "price", "image"]) {
+    productForm.elements[field].value = product[field];
+  }
   formTitle.textContent = `Изменить видеокарту (id ${product.id})`;
   productSubmit.textContent = "Сохранить изменения";
   productCancel.hidden = false;
   showMessage(productMessage, "", false);
-
   productForm.scrollIntoView({ behavior: "smooth", block: "center" });
-  productForm.elements.name.focus({ preventScroll: true });
 }
 
 function stopEdit() {
@@ -563,17 +388,8 @@ function stopEdit() {
   productCancel.hidden = true;
 }
 
-function checkProductForm(data) {
-  if (data.name.length < 2) return "Введите название (минимум 2 символа).";
-  if (data.brand === "") return "Выберите бренд.";
-  if (data.description.length < 5) return "Введите описание (минимум 5 символов).";
-  if (!Number.isInteger(data.price) || data.price <= 0) return "Цена должна быть целым положительным числом.";
-  return "";
-}
-
 productForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-
   const data = {
     name: productForm.elements.name.value.trim(),
     brand: productForm.elements.brand.value,
@@ -582,41 +398,32 @@ productForm.addEventListener("submit", async (e) => {
     image: productForm.elements.image.value,
   };
 
-  const error = checkProductForm(data);
+  let error = "";
+  if (data.name.length < 2) error = "Введите название (минимум 2 символа).";
+  else if (data.brand === "") error = "Выберите бренд.";
+  else if (data.description.length < 5) error = "Введите описание (минимум 5 символов).";
+  else if (!Number.isInteger(data.price) || data.price <= 0) error = "Цена должна быть целым положительным числом.";
   if (error) {
     showMessage(productMessage, error, true);
     return;
   }
 
-  productSubmit.disabled = true;
   try {
     if (editingId === null) {
-      // Новая видеокарта: POST /api/products
-      const response = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) {
-        throw new Error(await readError(response, "Не удалось добавить видеокарту."));
-      }
-      const created = await response.json();
+      const created = await api("/api/products", "POST", data);
       products.push(created);
       renderProducts();
       productForm.reset();
       showMessage(productMessage, `«${created.name}» добавлена в каталог (id ${created.id}).`, false);
     } else {
-      // Редактирование: PUT /api/products/:id (скрыта/активна — не меняем)
       const current = products.find((product) => product.id === editingId);
-      const updated = await saveProduct(editingId, { ...data, is_active: current ? current.is_active : true });
+      const updated = await api(`/api/products/${editingId}`, "PUT", { ...data, is_active: current.is_active });
       replaceProduct(updated);
       stopEdit();
       showMessage(productMessage, `«${updated.name}» сохранена.`, false);
     }
   } catch (err) {
     showMessage(productMessage, errorText(err), true);
-  } finally {
-    productSubmit.disabled = false;
   }
 });
 
@@ -625,15 +432,6 @@ productCancel.addEventListener("click", () => {
   showMessage(productMessage, "", false);
 });
 
-// ================= ЗАПУСК =================
-
-document.querySelector("#apps-refresh").addEventListener("click", loadApplications);
-document.querySelector("#jobs-refresh").addEventListener("click", loadJobApplications);
-appsFilter.addEventListener("change", renderApplications);
-jobsFilter.addEventListener("change", renderJobApplications);
 saleForm.elements.sold_at.value = today();
-
-loadApplications();
-loadJobApplications();
 loadSales();
 loadProducts();

@@ -1,4 +1,4 @@
-require("dotenv").config(); // ПЕРВАЯ строка: читаем настройки из .env
+require("dotenv").config();
 
 const express = require("express");
 const pool = require("./db");
@@ -8,28 +8,21 @@ const PORT = Number(process.env.PORT) || 3000;
 
 const BRANDS = ["NVIDIA", "AMD", "Intel"];
 const BUSINESS_TYPES = ["Компьютерный клуб", "Студия 3D и монтажа", "Сборщик ПК", "IT-компания", "Другое"];
-// Статусы заявки (в базе хранится код, в админке показываем русское название)
 const STATUSES = ["new", "accepted", "processing", "waiting", "shipping", "done", "cancelled"];
-// Вакансии и статусы откликов на них
 const VACANCIES = ["Оператор колл-центра", "Веб-дизайнер"];
 const JOB_STATUSES = ["new", "review", "interview", "hired", "rejected"];
 
-app.use(express.json());           // без этого req.body будет undefined
-app.use(express.static("public")); // отдаём сайт: http://localhost:3000
+app.use(express.json());
+app.use(express.static("public"));
 
-// Берём строку из req.body и убираем пробелы по краям.
-// Если пришла не строка (число, null, ничего) — получаем "".
 function text(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-// id из адреса (/api/products/5) — должен быть целым положительным числом
 function readId(req) {
   const id = Number(req.params.id);
   return Number.isInteger(id) && id > 0 ? id : null;
 }
-
-// ---------- Проверка данных на сервере (второй раз, после браузера) ----------
 
 function checkProduct(body = {}) {
   const name = text(body.name);
@@ -65,7 +58,6 @@ function checkJobApplication(body = {}) {
   if (!VACANCIES.includes(body.vacancy)) return "Vacancy is required";
   if (text(body.name).length < 2) return "Name is required";
   if (text(body.phone).replace(/\D/g, "").length !== 11) return "Phone must have 11 digits";
-  // Резюме необязательное, но если ссылку прислали — она должна быть настоящей
   if (resumeUrl !== "" && (!/^https?:\/\/\S+\.\S+$/.test(resumeUrl) || resumeUrl.length > 500)) {
     return "Resume link must start with http:// or https://";
   }
@@ -87,10 +79,6 @@ function checkSale(body = {}) {
   return "";
 }
 
-// ================= ВИДЕОКАРТЫ =================
-
-// 1. GET /api/products — видеокарты для каталога (только активные)
-//    GET /api/products?all=true — все, включая скрытые (для админки)
 app.get("/api/products", async (req, res) => {
   try {
     const sql = req.query.all === "true"
@@ -104,7 +92,6 @@ app.get("/api/products", async (req, res) => {
   }
 });
 
-// 2. POST /api/products — добавить видеокарту (админка)
 app.post("/api/products", async (req, res) => {
   const error = checkProduct(req.body);
   if (error) return res.status(400).json({ error });
@@ -123,7 +110,6 @@ app.post("/api/products", async (req, res) => {
   }
 });
 
-// 3. PUT /api/products/:id — изменить видеокарту целиком (редактирование, скрыть/показать)
 app.put("/api/products/:id", async (req, res) => {
   const id = readId(req);
   if (!id) return res.status(404).json({ error: "Product not found" });
@@ -132,7 +118,7 @@ app.put("/api/products/:id", async (req, res) => {
   if (error) return res.status(400).json({ error });
 
   const image = text(req.body.image) || "img/gpu-default.svg";
-  const isActive = req.body.is_active !== false; // если не прислали — карта активна
+  const isActive = req.body.is_active !== false;
 
   try {
     const result = await pool.query(
@@ -149,7 +135,6 @@ app.put("/api/products/:id", async (req, res) => {
   }
 });
 
-// 4. DELETE /api/products/:id — удалить видеокарту навсегда (админка)
 app.delete("/api/products/:id", async (req, res) => {
   const id = readId(req);
   if (!id) return res.status(404).json({ error: "Product not found" });
@@ -164,15 +149,12 @@ app.delete("/api/products/:id", async (req, res) => {
   }
 });
 
-// ================= ЗАЯВКИ =================
-
-// 5. POST /api/applications — заявка с формы «Сотрудничество» (статус сразу 'new')
 app.post("/api/applications", async (req, res) => {
   const error = checkApplication(req.body);
   if (error) return res.status(400).json({ error });
 
-  const email = text(req.body.email) || null;     // email необязательный
-  const message = text(req.body.message) || null; // комментарий тоже
+  const email = text(req.body.email) || null;
+  const message = text(req.body.message) || null;
 
   try {
     const result = await pool.query(
@@ -188,7 +170,6 @@ app.post("/api/applications", async (req, res) => {
   }
 });
 
-// 6. GET /api/applications — все заявки (админка)
 app.get("/api/applications", async (req, res) => {
   try {
     const result = await pool.query("SELECT * FROM applications ORDER BY created_at DESC");
@@ -199,7 +180,6 @@ app.get("/api/applications", async (req, res) => {
   }
 });
 
-// 7. PATCH /api/applications/:id — поменять статус заявки (админка)
 app.patch("/api/applications/:id", async (req, res) => {
   const id = readId(req);
   if (!id) return res.status(404).json({ error: "Application not found" });
@@ -220,9 +200,6 @@ app.patch("/api/applications/:id", async (req, res) => {
   }
 });
 
-// ================= ОТКЛИКИ НА ВАКАНСИИ =================
-
-// 8. POST /api/job-applications — отклик с формы на странице «Вакансии»
 app.post("/api/job-applications", async (req, res) => {
   const error = checkJobApplication(req.body);
   if (error) return res.status(400).json({ error });
@@ -239,7 +216,6 @@ app.post("/api/job-applications", async (req, res) => {
   }
 });
 
-// 9. GET /api/job-applications — все отклики (админка)
 app.get("/api/job-applications", async (req, res) => {
   try {
     const result = await pool.query("SELECT * FROM job_applications ORDER BY created_at DESC");
@@ -250,7 +226,6 @@ app.get("/api/job-applications", async (req, res) => {
   }
 });
 
-// 10. PATCH /api/job-applications/:id — поменять статус отклика (админка)
 app.patch("/api/job-applications/:id", async (req, res) => {
   const id = readId(req);
   if (!id) return res.status(404).json({ error: "Job application not found" });
@@ -271,13 +246,9 @@ app.patch("/api/job-applications/:id", async (req, res) => {
   }
 });
 
-// ================= ПРОДАЖИ =================
-
-// Колонки продажи для ответа: дата — строкой YYYY-MM-DD, сумма = цена × количество
 const SALE_COLUMNS = `id, product_id, product_name, price, quantity, price * quantity AS total,
   customer, to_char(sold_at, 'YYYY-MM-DD') AS sold_at, created_at`;
 
-// 11. GET /api/sales — история продаж, новые сверху (админка)
 app.get("/api/sales", async (req, res) => {
   try {
     const result = await pool.query(`SELECT ${SALE_COLUMNS} FROM sales ORDER BY sold_at DESC, id DESC`);
@@ -288,8 +259,6 @@ app.get("/api/sales", async (req, res) => {
   }
 });
 
-// 12. POST /api/sales — записать продажу (админка).
-// Название и цену берём из таблицы products, а не от браузера.
 app.post("/api/sales", async (req, res) => {
   const error = checkSale(req.body);
   if (error) return res.status(400).json({ error });
@@ -313,7 +282,6 @@ app.post("/api/sales", async (req, res) => {
   }
 });
 
-// 13. DELETE /api/sales/:id — удалить ошибочную запись о продаже (админка)
 app.delete("/api/sales/:id", async (req, res) => {
   const id = readId(req);
   if (!id) return res.status(404).json({ error: "Sale not found" });
@@ -328,8 +296,6 @@ app.delete("/api/sales/:id", async (req, res) => {
   }
 });
 
-// Ошибки, которые не поймали маршруты (например, в запросе сломанный JSON).
-// Посетителю — короткий JSON, подробности — в терминал.
 app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ error: "Request body is not valid JSON" });

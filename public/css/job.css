@@ -1,4 +1,3 @@
-/* Final project: окно с анкетой на вакансию */
 .job-dialog {
   width: min(520px, calc(100% - 32px));
   max-height: calc(100% - 32px);
@@ -119,7 +118,6 @@
   border-color: #ff5c5c;
 }
 
-/* Светлая тема */
 body.light .job-dialog {
   color: #141414;
   background-color: white;

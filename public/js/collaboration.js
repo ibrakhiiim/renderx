@@ -1,9 +1,6 @@
-
-
 const form = document.querySelector("#partner-form");
 const successMessage = document.querySelector("#form-success");
-const fields = form.querySelectorAll("input, select"); 
-
+const fields = form.querySelectorAll("input, select");
 
 function showError(field, message) {
   field.nextElementSibling.textContent = message;
@@ -17,14 +14,14 @@ function clearError(field) {
 
 function checkField(field) {
   const value = field.value.trim();
-  let message = ""; 
+  let message = "";
 
   if (field.name === "company" && value === "") {
     message = "Введите название компании.";
-  } 
+  }
   else if (field.name === "name" && value === "") {
     message = "Введите ваше имя.";
-  } 
+  }
   else if (field.name === "phone" && value.replace(/\D/g, "").length !== 11) {
 
     message = "Введите номер из 11 цифр, например +7 701 123 45 67.";
@@ -52,7 +49,6 @@ fields.forEach((field) => {
   field.addEventListener("input", () => clearError(field));
 });
 
-// Сообщение под формой: зелёное (успех) или красное (ошибка)
 function showStatus(text, isError) {
   successMessage.textContent = text;
   successMessage.classList.toggle("error", isError);
@@ -65,7 +61,6 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   successMessage.classList.remove("show", "error");
 
-  // 1. Проверка в браузере (как в Midterm 2)
   let isValid = true;
   fields.forEach((field) => {
     if (!checkField(field)) {
@@ -77,7 +72,6 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  // 2. Собираем данные формы в объект
   const data = {
     company: form.elements.company.value.trim(),
     name: form.elements.name.value.trim(),
@@ -88,7 +82,6 @@ form.addEventListener("submit", async (e) => {
     message: form.elements.message.value.trim(),
   };
 
-  // 3. Отправляем на сервер: POST /api/applications
   submitButton.disabled = true;
   try {
     const response = await fetch("/api/applications", {
@@ -99,7 +92,6 @@ form.addEventListener("submit", async (e) => {
     const result = await response.json();
 
     if (!response.ok) {
-      // Сервер нашёл ошибку (400) или не смог сохранить (500) — показываем его сообщение
       showStatus(result.error || "Не удалось отправить заявку.", true);
       return;
     }

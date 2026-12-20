@@ -364,7 +364,6 @@
   display: block;
 }
 
-/* Final project: сообщение об ошибке от сервера */
 .clb-success.error {
   color: #ff5c5c;
   background-color: #3a1f1f;

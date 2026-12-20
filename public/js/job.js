@@ -1,7 +1,3 @@
-// Final project: анкета на вакансию.
-// Кнопка «Заполнить анкету» открывает окно (<dialog>) с формой: имя, телефон, ссылка на резюме.
-// Проверка в браузере → POST /api/job-applications → ответ сервера.
-
 const jobDialog = document.querySelector("#job-dialog");
 const jobForm = document.querySelector("#job-form");
 const jobVacancyInput = document.querySelector("#job-vacancy");
@@ -29,7 +25,6 @@ function checkJobField(field) {
   } else if (field.name === "phone" && value.replace(/\D/g, "").length !== 11) {
     message = "Введите номер из 11 цифр, например +7 701 123 45 67.";
   } else if (field.name === "resume_url" && value !== "" && !/^https?:\/\/\S+\.\S+$/.test(value)) {
-    // резюме необязательное: проверяем, только если что-то ввели
     message = "Ссылка должна начинаться с https:// — или оставьте поле пустым.";
   }
 
@@ -47,14 +42,13 @@ function showJobResult(text, isError) {
   jobResult.classList.add("show");
 }
 
-// Открыть окно для выбранной вакансии
 function openJobDialog(vacancy) {
   jobForm.reset();
   jobFields.forEach(clearJobError);
   jobResult.classList.remove("show", "error");
   jobVacancyInput.value = vacancy;
   jobVacancyName.textContent = vacancy;
-  jobDialog.showModal(); // модальное окно: Esc закрывает его само
+  jobDialog.showModal();
   jobForm.elements.name.focus();
 }
 
@@ -64,7 +58,6 @@ document.querySelectorAll(".job-open").forEach((button) => {
 
 document.querySelector("#job-close").addEventListener("click", () => jobDialog.close());
 
-// Клик по затемнённому фону вокруг окна тоже закрывает его
 jobDialog.addEventListener("click", (e) => {
   if (e.target === jobDialog) {
     jobDialog.close();
@@ -80,7 +73,6 @@ jobForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   jobResult.classList.remove("show", "error");
 
-  // 1. Проверка в браузере
   let isValid = true;
   jobFields.forEach((field) => {
     if (!checkJobField(field)) {
@@ -91,7 +83,6 @@ jobForm.addEventListener("submit", async (e) => {
     return;
   }
 
-  // 2. Данные формы → объект
   const data = {
     vacancy: jobVacancyInput.value,
     name: jobForm.elements.name.value.trim(),
@@ -99,7 +90,6 @@ jobForm.addEventListener("submit", async (e) => {
     resume_url: jobForm.elements.resume_url.value.trim(),
   };
 
-  // 3. Отправка на сервер
   jobSubmit.disabled = true;
   try {
     const response = await fetch("/api/job-applications", {
@@ -116,7 +106,7 @@ jobForm.addEventListener("submit", async (e) => {
 
     showJobResult(`Спасибо, ${data.name}! Анкета на вакансию «${data.vacancy}» отправлена. Мы позвоним вам в течение 3 рабочих дней.`, false);
     jobForm.reset();
-    jobVacancyInput.value = data.vacancy; // reset очищает и скрытое поле — возвращаем вакансию
+    jobVacancyInput.value = data.vacancy;
   } catch (error) {
     showJobResult("Сервер не отвечает. Попробуйте отправить анкету позже.", true);
   } finally {
