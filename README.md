@@ -1,50 +1,50 @@
-# RenderX — онлайн-магазин видеокарт
+# RenderX — online graphics card store
 
-Сайт магазина видеокарт для геймеров, студий и компьютерных клубов. Каталог загружается из базы данных, формы «Сотрудничество» и «Вакансии» сохраняют заявки в базу, а на странице `admin.html` можно смотреть заявки, менять их статус, вести продажи и управлять каталогом.
+A website of a graphics card store for gamers, studios and computer clubs. The catalog is loaded from the database, the "Partnership" and "Vacancies" forms save requests to the database, and the `admin.html` page lets you view requests, change their status, record sales and manage the catalog.
 
-Технологии: HTML, CSS, JavaScript, Node.js + Express, PostgreSQL.
+Tech stack: HTML, CSS, JavaScript, Node.js + Express, PostgreSQL.
 
-## Команда
+## Team
 
-| Участник | Что сделал |
+| Member | What they did |
 |---|---|
-| Majitov Ibrakhim | сервер (server.js), формы «Сотрудничество» и «Вакансии», админка, тема |
-| Yerazamat Zhoshiyev | главная страница, каталог, база данных (schema.sql, seed.sql) |
+| Majitov Ibrakhim | server (server.js), "Partnership" and "Vacancies" forms, admin page, theme |
+| Yerazamat Zhoshiyev | home page, catalog, database (schema.sql, seed.sql) |
 
-## Исправления (Fixes)
+## Fixes
 
-| Feedback | Что изменили | Файл(ы) |
+| Feedback | What we changed | File(s) |
 |---|---|---|
 | No mistakes in the Midterm feedback | — | — |
 
-## Как запустить
+## How to run
 
-1. Установить Node.js и PostgreSQL.
+1. Install Node.js and PostgreSQL.
 2. `npm install`
-3. Скопировать `.env.example` в `.env` и вписать свой пароль и порт PostgreSQL.
-4. `npm run db:setup` — создаёт базу, таблицы и 10 видеокарт.
+3. Copy `.env.example` to `.env` and put your PostgreSQL password and port there.
+4. `npm run db:setup` — creates the database, the tables and 10 graphics cards.
 5. `npm start`
-6. Открыть http://localhost:3000 (админка: http://localhost:3000/admin.html)
+6. Open http://localhost:3000 (admin page: http://localhost:3000/admin.html)
 
 ## API
 
-| Метод | Маршрут | Что делает |
+| Method | Route | What it does |
 |---|---|---|
-| GET | /api/products | все видеокарты |
-| POST | /api/products | добавить видеокарту |
-| PUT | /api/products/:id | изменить / скрыть видеокарту |
-| DELETE | /api/products/:id | удалить видеокарту |
-| POST | /api/applications | сохранить заявку на сотрудничество |
-| GET | /api/applications | все заявки |
-| PATCH | /api/applications/:id | изменить статус заявки |
-| POST | /api/job-applications | сохранить анкету на вакансию |
-| GET | /api/job-applications | все анкеты |
-| PATCH | /api/job-applications/:id | изменить статус анкеты |
-| GET | /api/sales | история продаж |
-| POST | /api/sales | добавить продажу |
-| DELETE | /api/sales/:id | удалить продажу |
+| GET | /api/products | all graphics cards |
+| POST | /api/products | add a graphics card |
+| PUT | /api/products/:id | edit / hide a graphics card |
+| DELETE | /api/products/:id | delete a graphics card |
+| POST | /api/applications | save a partnership request |
+| GET | /api/applications | all partnership requests |
+| PATCH | /api/applications/:id | change request status |
+| POST | /api/job-applications | save a job application |
+| GET | /api/job-applications | all job applications |
+| PATCH | /api/job-applications/:id | change job application status |
+| GET | /api/sales | sales history |
+| POST | /api/sales | add a sale |
+| DELETE | /api/sales/:id | delete a sale |
 
-## Таблицы
+## Tables
 
 - **products** — id, name, brand, description, price, image, is_active, created_at
 - **applications** — id, company, name, phone, email, business_type, volume, message, status, created_at, updated_at
